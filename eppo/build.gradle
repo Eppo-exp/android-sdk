@@ -81,6 +81,11 @@ dependencies {
     testImplementation "commons-io:commons-io:${versions.commonsio}"
     testImplementation "org.mockito:mockito-android:${versions.mockito}"
     testImplementation "org.robolectric:robolectric:${versions.roboelectric}"
+    constraints {
+        testImplementation('com.google.guava:guava:33.8.0-jre') {
+            because 'robolectric 4.18.1 pulls guava 33.7.2, which has GHSA-v5x9-67m3-7m56'
+        }
+    }
     androidTestImplementation "org.mockito:mockito-android:${versions.mockito}"
     androidTestImplementation "androidx.test.ext:junit:${versions.androidx_junit}"
     androidTestImplementation "androidx.test:core:${versions.androidx_test_core}"

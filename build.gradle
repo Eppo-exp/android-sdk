@@ -1,3 +1,24 @@
+// Android Gradle plugin 8.13.2 pulls older versions of these tools, with known advisories. Nothing
+// here ships in the SDK. Check the list again after a plugin upgrade.
+buildscript {
+    ext.patchedTooling = [
+        'com.google.guava:guava:33.8.0-jre',
+        'com.google.protobuf:protobuf-kotlin:3.25.5',
+        'io.netty:netty-codec-http2:4.1.142.Final',
+        'io.netty:netty-handler-proxy:4.1.142.Final',
+        'org.apache.commons:commons-compress:1.28.0',
+        'org.apache.httpcomponents:httpclient:4.5.14',
+        'org.bitbucket.b_c:jose4j:0.9.7',
+        'org.bouncycastle:bcpkix-jdk18on:1.87',
+        'org.jdom:jdom2:2.0.6.1',
+    ]
+    dependencies {
+        constraints {
+            patchedTooling.each { classpath it }
+        }
+    }
+}
+
 // Top-level build file where you can add configuration options common to all sub-projects/modules.
 plugins {
     id 'com.android.application' version '8.13.2' apply false
@@ -6,4 +27,19 @@ plugins {
 
 task clean(type: Delete) {
     delete rootProject.buildDir
+}
+
+// The emulator test runner, Spotless and lint each resolve their tools apart from the plugin classpath.
+subprojects {
+    configurations.matching {
+        it.name.startsWith('_internal-unified-test-platform') || it.name.startsWith('spotless')
+    }.configureEach { tool ->
+        patchedTooling.each { project.dependencies.constraints.add(tool.name, it) }
+    }
+    // Lint uses an unnamed configuration, so its constraints go on the module.
+    dependencies.components.withModule('com.android.tools.lint:lint-gradle') { lint ->
+        lint.allVariants {
+            withDependencyConstraints { constraints -> patchedTooling.each { constraints.add(it) } }
+        }
+    }
 }
